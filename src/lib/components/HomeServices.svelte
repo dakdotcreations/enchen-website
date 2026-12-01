@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { slideIn } from '$lib/animations/anims';
-    import { ArrowUp } from "@lucide/svelte";
+    import { ArrowUpRight } from "@lucide/svelte";
 
 	const services = [
 		{
 			num: '01',
 			name: 'Office Spaces',
 			img: '/images/home/Corporate & Office Design.webp',
-			alt: ' ',
+			alt: 'Corporate office interior designed by Enchen',
 			desc: 'Workplaces that inspire performance, reinforce brand identity, and prioritise employee wellbeing.',
 			items: ['Open plan & private offices', 'Conference & meeting rooms', 'Lounge & wellness zones', 'Brand-aligned interiors'],
 		},
 		{
 			num: '02',
-			name: 'Commercial Properties',
+			name: 'Residential Developments',
 			img: '/images/home/Residential Design.webp',
 			alt: 'Luxury residential interior',
 			desc: 'Upscale residential developments crafted for lasting value, from boutique apartments to sprawling estates and luxury villas.',
@@ -46,7 +46,7 @@
 		<div>
 			<div class="s-label">What We Do</div>
 			<h2 class="s-title light">
-				Design Services<br /><span class="h-blue">Tailored</span> to You
+				Design Services<br /><span class="h-accent">Tailored</span> to You
 			</h2>
 		</div>
 		<p class="s-body light" style="max-width:340px;">
@@ -56,18 +56,18 @@
 	</div>
 	<div class="services-grid" bind:this={grid}>
 		{#each services as svc}
-			<div class="svc-img-card slide-in">
-				<img src={svc.img} alt={svc.alt} class="svc-img-placeholder" />
+			<a class="svc-img-card slide-in" href="/services" aria-label="{svc.name}: {svc.desc} Read more about our services">
+				<img src={svc.img} alt={svc.alt} class="svc-img-placeholder" loading="lazy" />
 				<div class="svc-img-footer">
 					<div>
 						<div class="svc-img-num">{svc.num}</div>
 						<div class="svc-img-name">{svc.name}</div>
 					</div>
 					<div class="svc-img-arrow">
-                        <ArrowUp size={16} />
+                        <ArrowUpRight size={16} />
                     </div>
 				</div>
-				<div class="svc-img-overlay">
+				<div class="svc-img-overlay" aria-hidden="true">
 					<div class="svc-hover-num">{svc.num}</div>
 					<div class="svc-hover-name">{svc.name}</div>
 					<p class="svc-hover-desc">{svc.desc}</p>
@@ -77,7 +77,7 @@
 						{/each}
 					</ul>
 				</div>
-			</div>
+			</a>
 		{/each}
 	</div>
 </section>
@@ -113,12 +113,26 @@
 		aspect-ratio: 3/4;
 		background: var(--dark-mid);
 		border-radius: var(--space-8);
+		display: block;
+		color: inherit;
 
-		&:hover .svc-img-placeholder { transform: scale(1.05); }
-		&:hover .svc-img-footer { opacity: 0; }
-		&:hover .svc-img-overlay {
+		&:hover .svc-img-placeholder,
+		&:focus-visible .svc-img-placeholder { transform: scale(1.05); }
+		&:hover .svc-img-footer,
+		&:focus-visible .svc-img-footer { opacity: 0; }
+		&:hover .svc-img-overlay,
+		&:focus-visible .svc-img-overlay {
 			opacity: 1;
 			transform: translateY(0);
+		}
+	}
+
+	/* Touch screens have no hover: show the details permanently */
+	@media (hover: none) {
+		.svc-img-card .svc-img-footer { opacity: 0; }
+		.svc-img-card .svc-img-overlay {
+			opacity: 1;
+			transform: none;
 		}
 	}
 
@@ -156,24 +170,23 @@
 
 	.svc-img-num {
 		font-size: var(--text-sm);
-		letter-spacing: 3px;
+		letter-spacing: var(--tracking-sm);
 		text-transform: uppercase;
-		color: var(--accent);
-		margin-bottom: 8px;
-		opacity: 0.8;
+		color: var(--accent-light);
+		margin-bottom: var(--space-2);
 	}
 
 	.svc-img-arrow {
 		width: 36px;
 		height: 36px;
 		flex-shrink: 0;
-		border: 1px solid rgba(255, 255, 255, 0.2);
+		border: 1px solid var(--white-20);
+		border-radius: var(--radius-full);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: white;
-		font-size: 13px;
-		transition: all 0.3s;
+		color: var(--white);
+		transition: border-color 0.3s, color 0.3s;
 		margin-bottom: 2px;
 	}
 
@@ -227,8 +240,7 @@
 
 		li {
 			font-size: var(--text-md);
-			color: var(--white);
-			opacity: 0.6;
+			color: var(--white-80);
 			display: flex;
 			align-items: center;
 			gap: var(--space-2);

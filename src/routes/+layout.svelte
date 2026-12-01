@@ -11,13 +11,9 @@
 	import { loadGsap } from '$lib/utils/useGsap';
 	import { setLenisInstance } from '$lib/lenis';
 	import { fadeIn } from '$lib/animations/anims';
+	import { SITE_URL, SITE_NAME, DEFAULT_SEO, absoluteUrl, organizationSchema, type Seo } from '$lib/seo';
 
-	const SITE_URL = 'https://www.enchencreative.com';
-	const SITE_NAME = 'Enchen Creative Hub';
-	const DEFAULT_TITLE = 'Enchen Creative Hub, Architectural & Interior Design | Commercial Spaces';
-	const DEFAULT_DESCRIPTION =
-		'Enchen Creative Hub is a Kampala-based architectural and interior design studio crafting commercial and residential spaces with end-to-end execution.';
-	const DEFAULT_OG_IMAGE = `${SITE_URL}/images/full-logo.png`;
+
 
 	function humanizePathSegment(segment: string): string {
 		return segment
@@ -36,12 +32,20 @@
 
 	const canonicalUrl = $derived(`${SITE_URL}${currentPath === '/' ? '' : currentPath}`);
 
-	const pageTitle = $derived.by(() => {
-		if (currentPath === '/') return DEFAULT_TITLE;
+	const seo = $derived.by((): Seo => {
+		if (page.status >= 400) {
+			return { ...DEFAULT_SEO, title: `${page.status === 404 ? 'Page not found' : 'Something went wrong'} | ${SITE_NAME}` };
+		}
+		const fromPage = page.data?.seo as Seo | undefined;
+		if (fromPage) return { ...DEFAULT_SEO, ...fromPage };
+		// Fallback for any route that forgets to set SEO (and error pages)
 		const segments = currentPath.split('/').filter(Boolean);
 		const last = segments[segments.length - 1];
-		return `${humanizePathSegment(last)} | ${SITE_NAME}`;
+		return currentPath === '/'
+			? DEFAULT_SEO
+			: { ...DEFAULT_SEO, title: `${humanizePathSegment(last)} | ${SITE_NAME}` };
 	});
+	const isError = $derived(page.status >= 400);
 
 	const breadcrumbSchema = $derived.by(() => {
 		const segments = currentPath.split('/').filter(Boolean);
@@ -58,7 +62,10 @@
 			list.push({
 				'@type': 'ListItem',
 				position: index + 2,
-				name: humanizePathSegment(segment),
+				name:
+					index === segments.length - 1 && seo.breadcrumb
+						? seo.breadcrumb
+						: humanizePathSegment(segment),
 				item: `${SITE_URL}/${segments.slice(0, index + 1).join('/')}`
 			});
 		});
@@ -70,16 +77,23 @@
 		});
 	});
 
-	const websiteSchema = $derived(
-		JSON.stringify({
-			'@context': 'https://schema.org',
-			'@type': 'WebSite',
-			name: SITE_NAME,
-			url: SITE_URL,
-			description: DEFAULT_DESCRIPTION,
-			inLanguage: 'en'
-		})
-	);
+	const websiteSchema = JSON.stringify({
+		'@context': 'https://schema.org',
+		'@type': 'WebSite',
+		'@id': `${SITE_URL}/#website`,
+		name: SITE_NAME,
+		url: SITE_URL,
+		inLanguage: 'en-GB',
+		publisher: { '@id': `${SITE_URL}/#organization` },
+		creator: {
+			'@type': 'Organization',
+			name: 'DakDot Creations',
+			url: 'https://dakdot.com'
+		}
+	});
+	const orgSchema = JSON.stringify(organizationSchema);
+	// Escape "<" so content can never close the surrounding <script> tag.
+	const ld = (json: string) => json.replace(/</g, '\\u003c');
 
 	let { children } = $props();
 
@@ -107,12 +121,15 @@
 	}
 
 	async function initLenis() {
-		const { gsap } = await loadGsap();
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const { gsap, ScrollTrigger } = await loadGsap();
 		const lenis = new Lenis({
 			duration: 1.5,
 			easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
 		});
 		setLenisInstance(lenis);
+		// Single subscription for every ScrollTrigger on the site; components must not add their own.
+		lenis.on('scroll', ScrollTrigger.update);
 
 		// GSAP ticker drives Lenis, cleaner than a manual rAF loop
 		gsap.ticker.add((time: number) => lenis.raf(time * 1000));
@@ -163,27 +180,43 @@
 </script>
 
 <svelte:head>
-	<link rel="canonical" href={canonicalUrl} />
+	<title>{seo.title}</title>
+	<meta name="description" content={seo.description} />
+	{#if isError}
+		<meta name="robots" content="noindex" />
+	{:else}
+		<link rel="canonical" href={canonicalUrl} />
+	{/if}
+	<meta name="author" content={SITE_NAME} />
+	<meta name="designer" content="DakDot Creations, https://dakdot.com" />
+	<meta name="web_author" content="DakDot Creations, https://dakdot.com" />
+	<link rel="author" href="/humans.txt" type="text/plain" />
 
-	<meta name="description" content={DEFAULT_DESCRIPTION} />
-
-	<meta property="og:type" content="website" />
+	<meta property="og:type" content={seo.type ?? 'website'} />
 	<meta property="og:site_name" content={SITE_NAME} />
-	<meta property="og:title" content={pageTitle} />
-	<meta property="og:description" content={DEFAULT_DESCRIPTION} />
+	<meta property="og:title" content={seo.title} />
+	<meta property="og:description" content={seo.description} />
 	<meta property="og:url" content={canonicalUrl} />
-	<meta property="og:image" content={DEFAULT_OG_IMAGE} />
-	<meta property="og:image:alt" content="Enchen Creative Hub architectural and interior design" />
-	<meta property="og:locale" content="en_US" />
+	<meta property="og:image" content={absoluteUrl(seo.image!)} />
+	{#if seo.imageWidth && seo.imageHeight}
+		<meta property="og:image:width" content={String(seo.imageWidth)} />
+		<meta property="og:image:height" content={String(seo.imageHeight)} />
+	{/if}
+	<meta property="og:image:alt" content={seo.imageAlt} />
+	<meta property="og:locale" content="en_GB" />
 
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content={pageTitle} />
-	<meta name="twitter:description" content={DEFAULT_DESCRIPTION} />
-	<meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
-	<meta name="twitter:site" content="@enchencreative" />
+	<meta name="twitter:title" content={seo.title} />
+	<meta name="twitter:description" content={seo.description} />
+	<meta name="twitter:image" content={absoluteUrl(seo.image!)} />
+	<meta name="twitter:image:alt" content={seo.imageAlt} />
 
-	<script type="application/ld+json">{@html websiteSchema}</script>
-	<script type="application/ld+json">{@html breadcrumbSchema}</script>
+	{@html `<script type="application/ld+json">${ld(orgSchema)}</script>`}
+	{@html `<script type="application/ld+json">${ld(websiteSchema)}</script>`}
+	{@html `<script type="application/ld+json">${ld(breadcrumbSchema)}</script>`}
+	{#each seo.schema ?? [] as extra}
+		{@html `<script type="application/ld+json">${ld(JSON.stringify(extra))}</script>`}
+	{/each}
 </svelte:head>
 
 <!-- <PageLoader {loading} /> -->

@@ -35,7 +35,7 @@ section {
 	margin-bottom: var(--space-5);
 	letter-spacing: var(--tracking-tight);
 }
-.s-title .h-blue {
+.s-title .h-accent {
 	color: var(--accent);
 	font-style: normal;
 }

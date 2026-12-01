@@ -6,7 +6,7 @@
 
 <div class="test-full-section">
 	<div class="s-label">What Our Clients Say</div>
-	<h2 class="s-title">Client <span class="h-blue">Experiences</span></h2>
+	<h2 class="s-title">Client <span class="h-accent">Experiences</span></h2>
 	<div class="test-full-grid">
 		{#each items as t}
 			<div class="test-full-card">

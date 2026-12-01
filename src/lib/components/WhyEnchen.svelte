@@ -10,7 +10,7 @@
 
 <section>
 	<div class="s-label">Why Choose Us</div>
-	<h2 class="s-title">What Sets Us <span class="h-blue">Apart</span></h2>
+	<h2 class="s-title">What Sets Us <span class="h-accent">Apart</span></h2>
 	<div class="why-grid" bind:this={grid}>
 		<div class="why-item slide-in">
 			<div class="why-num">01</div>

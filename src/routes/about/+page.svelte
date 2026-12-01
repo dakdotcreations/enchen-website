@@ -10,9 +10,6 @@
 	import CtaStrip from "$lib/components/CtaStrip.svelte"
 </script>
 
-<svelte:head>
-	<title>About, Enchen Creative Hub</title>
-</svelte:head>
 
 <PageHero
 	title="The Studio Behind<br><em>the Ideas</em>"

@@ -24,10 +24,8 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Enchen Creative Hub, Architectural &amp; Interior Design | Commercial Spaces</title>
-</svelte:head>
 
+<h1 class="sr-only">Enchen Creative Hub: turnkey office interior design and fit-out in Kampala, Uganda</h1>
 <HeroSlideshow slides={featuredSlides} />
 <Marquee />
 <HomeServices />
@@ -35,5 +33,5 @@
 <HomePortfolio />
 <HomeClients />
 <HomeTestimonials />
-<HomeContact />
 <HomeAboutStrip />
+<HomeContact />

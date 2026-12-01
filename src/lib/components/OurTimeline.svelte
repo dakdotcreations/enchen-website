@@ -1,20 +1,15 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { loadGsap } from '$lib/utils/useGsap';
-	import { getLenisInstance } from '$lib/lenis';
 	import { slideIn } from '$lib/animations/anims';
 
 	let tlList: HTMLDivElement;
 	let tlVisual: HTMLDivElement;
 	let st: any = null;
-	let _ScrollTrigger: any = null;
 
 	$effect(() => {
 		loadGsap().then(({ gsap, ScrollTrigger }) => {
-			_ScrollTrigger = ScrollTrigger;
 
-			const lenis = getLenisInstance();
-			if (lenis) lenis.on('scroll', ScrollTrigger.update);
 
 			slideIn(tlList);
 
@@ -36,8 +31,6 @@
 	});
 
 	onDestroy(() => {
-		const lenis = getLenisInstance();
-		if (lenis && _ScrollTrigger) lenis.off('scroll', _ScrollTrigger.update);
 		st?.kill();
 	});
 	const items = [
@@ -66,7 +59,7 @@
 
 <div class="timeline-section">
 	<div class="s-label">Key Projects</div>
-	<h2 class="s-title">Work That <span class="h-blue">Defines</span><br />Our Standard</h2>
+	<h2 class="s-title">Work That <span class="h-accent">Defines</span><br />Our Standard</h2>
 	<div class="tl-grid">
 		<div class="tl-list" bind:this={tlList}>
 			{#each items as item}
@@ -85,7 +78,7 @@
 				<div class="tl-visual-bottom">
 					<div class="tl-visual-text">ECH</div>
 					<div class="tl-visual-badge">
-						<div class="tl-visual-badge-text">Kampala · Uganda · Est. 2022</div>
+						<div class="tl-visual-badge-text">Kampala · Uganda · Est. 2024</div>
 					</div>
 				</div>
 			</div>

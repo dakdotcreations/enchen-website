@@ -29,9 +29,6 @@
 	]
 </script>
 
-<svelte:head>
-	<title>Services, Enchen Creative Hub</title>
-</svelte:head>
 
 <PageHero
 	title="End-to-End<br><em>Design Excellence</em>"
@@ -42,7 +39,7 @@
 <div class="svc-faq-section">
 	<div class="s-label centered">Common Questions</div>
 	<h2 class="s-title" style="text-align:center;">
-		Everything You<br />Need to <span class="h-blue">Know</span>
+		Everything You<br />Need to <span class="h-accent">Know</span>
 	</h2>
 	<div class="svc-faq-inner">
 		<FaqList items={faqs} />

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { projects } from '$lib/projects';
-    import { slideIn } from "$lib/animations/anims";
+	import { slideIn } from "$lib/animations/anims";
+	import { ArrowRight } from "@lucide/svelte";
 
 	const featuredSlugs = [
 		'wilken-telecom-offices',
@@ -9,90 +10,82 @@
 		'finance-trust-bank',
 		'nita-offices',
 	];
-	const featured = featuredSlugs.map((slug) => projects.find((p) => p.slug === slug)!);
+	// Missing or hidden projects are skipped rather than crashing the grid.
+	const featured = featuredSlugs.flatMap((slug) => projects.filter((p) => p.slug === slug));
 
-	const filters = ['All', 'corporate', 'residential', 'commercial'];
-	let activeFilter = $state('All');
-    let portfolioGrid: HTMLElement;
+	let portfolioGrid: HTMLElement;
 
-    $effect(() => {
-        slideIn(portfolioGrid, { top: 50, start: 'top 90%', end: 'top 60%' });
-    });
+	$effect(() => {
+		slideIn(portfolioGrid, { top: 50, start: 'top 90%', end: 'top 60%' });
+	});
 </script>
 
-<section id="portfolio">
-	<div class="s-label">Our Work</div>
-	<h2 class="s-title light">Featured <span class="h-blue">Projects</span></h2>
-	<div class="port-filter">
-		{#each filters as f}
-			<button class="f-btn" class:active={activeFilter === f} onclick={() => (activeFilter = f)}>
-				{f === 'All' ? 'All' : f[0].toUpperCase() + f.slice(1)}
-			</button>
-		{/each}
+<section id="portfolio" aria-labelledby="portfolio-title">
+	<div class="port-head">
+		<div>
+			<div class="s-label">Our Work</div>
+			<h2 class="s-title light" id="portfolio-title">Featured <span class="h-accent">Projects</span></h2>
+		</div>
+		<a href="/portfolio" class="port-all">
+			<span>View all projects</span>
+			<ArrowRight size={16} />
+		</a>
 	</div>
 	<div class="port-grid" bind:this={portfolioGrid}>
-		{#each featured as item, i}
-			{#if activeFilter === 'All' || activeFilter === item.tag}
-				<a href="/portfolio/{item.slug}" class="port-item slide-in">
-					<div class="port-img">
-						<div class="port-inner" style="background-image:url({item.thumbnail});"></div>
-					</div>
-					<div class="port-badge">{item.tag}</div>
-					<div class="port-overlay">
-						<div>
-							<!-- <div class="port-cat">{item.tag}</div> -->
-							<div class="port-name">{item.title}</div>
-						</div>
-					</div>
-				</a>
-			{/if}
+		{#each featured as item (item.slug)}
+			<a href="/portfolio/{item.slug}" class="port-item slide-in">
+				<div class="port-img">
+					<div class="port-inner" style="background-image:url('{item.thumbnail}');"></div>
+				</div>
+				<div class="port-overlay">
+					<div class="port-name">{item.title}</div>
+					<ArrowRight size={18} />
+				</div>
+			</a>
 		{/each}
 	</div>
 	<div class="port-cta">
-		<a href="/contact" class="btn outline" style="color:rgba(255,255,255,0.7)">Discuss Your Project →</a>
+		<p class="port-cta-text">Planning an office, a fit-out or a refurbishment?</p>
+		<a href="/contact" class="btn primary">
+			<span>Discuss your project</span>
+			<ArrowRight size={16} />
+		</a>
 	</div>
 </section>
 
 <style>
 	#portfolio {
 		background: var(--dark);
-		padding: 7.5rem 4rem;
+		padding: var(--space-30) var(--padding-global);
 
-		@media (max-width: 1024px) { padding: 5rem 2rem; }
+		@media (max-width: 1024px) { padding: var(--space-20) var(--padding-global); }
 	}
 
-	.port-filter {
+	.port-head {
 		display: flex;
-		gap: 2rem;
-		margin-top: 2.75rem;
-		margin-bottom: 2.75rem;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: var(--space-6);
 		flex-wrap: wrap;
+		margin-bottom: var(--space-11);
 	}
+	.port-head .s-title {
+		margin-bottom: 0;
+	}
+	.port-all {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		font-size: var(--text-md);
+		font-weight: 500;
+		color: var(--white-80);
+		text-decoration: underline;
+		text-decoration-color: var(--accent);
+		text-underline-offset: 6px;
+		transition: color 0.2s;
 
-	.f-btn {
-		font-size: 0.625rem;
-		letter-spacing: 0.1875rem;
-		text-transform: uppercase;
-		color: rgba(255, 255, 255, 0.3);
-		background: none;
-		border: none;
-		padding: 0.375rem 0;
-		transition: color 0.3s;
-		position: relative;
-
-		&.active,
 		&:hover {
-			color: rgba(255, 255, 255, 0.8);
-		}
-
-		&.active::after {
-			content: "";
-			position: absolute;
-			bottom: 0;
-			left: 0;
-			right: 0;
-			height: 1px;
-			background: var(--accent);
+			color: var(--white);
 		}
 	}
 
@@ -134,9 +127,13 @@
 		text-decoration: none;
 		border-radius: var(--space-8);
 
-		&:hover .port-inner { transform: scale(1.04); }
-		&:hover .port-overlay { opacity: 1; }
-		&:hover .port-badge { opacity: 1; }
+		&:hover .port-inner,
+		&:focus-visible .port-inner { transform: scale(1.04); }
+		&:hover .port-overlay :global(svg),
+		&:focus-visible .port-overlay :global(svg) {
+			opacity: 1;
+			transform: translateX(0);
+		}
 	}
 
 	.port-img {
@@ -149,7 +146,7 @@
 	.port-inner {
 		position: absolute;
 		inset: 0;
-		transition: transform 0.6s ease;
+		transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 		background-size: cover;
 		background-position: center;
 	}
@@ -157,40 +154,41 @@
 	.port-overlay {
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(to top, rgba(12, 12, 12, 0.88) 0%, transparent 55%);
-		opacity: 0;
-		transition: opacity 0.4s ease;
+		background: linear-gradient(to top, rgba(12, 12, 12, 0.8) 0%, rgba(12, 12, 12, 0) 45%);
 		display: flex;
 		align-items: flex-end;
-		padding: 1.5rem;
+		justify-content: space-between;
+		gap: var(--space-4);
+		padding: var(--space-6);
+		color: var(--white);
+
+		:global(svg) {
+			flex-shrink: 0;
+			opacity: 0;
+			transform: translateX(-6px);
+			transition: opacity 0.3s, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+		}
 	}
 
 	.port-name {
 		font-family: var(--font-heading);
-		font-size: 1.0625rem;
+		font-size: var(--text-lg);
 		font-weight: 700;
-		letter-spacing: -0.03em;
-		color: white;
-	}
-
-	.port-badge {
-		position: absolute;
-		top: 0.875rem;
-		left: 0.875rem;
-		background: var(--accent);
-		font-size: 0.5rem;
-		letter-spacing: 0.125rem;
-		text-transform: uppercase;
-		color: var(--black);
-		padding: 0.25rem 0.75rem;
-		opacity: 0;
-		transition: opacity 0.3s;
-		font-weight: 500;
-        border-radius: var(--space-8);
+		letter-spacing: var(--tracking-snug);
+		line-height: 1.25;
+		color: var(--white);
 	}
 
 	.port-cta {
-		text-align: center;
-		margin-top: 3.5rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-6);
+		flex-wrap: wrap;
+		margin-top: var(--space-14);
+	}
+	.port-cta-text {
+		font-size: var(--text-lg);
+		color: var(--white-80);
 	}
 </style>

@@ -1,18 +1,12 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import { loadGsap } from '$lib/utils/useGsap';
-	import { getLenisInstance } from '$lib/lenis';
+	import { loadGsap, prefersReducedMotion } from '$lib/utils/useGsap';
 
 	let st: any = null;
-	let _ScrollTrigger: any = null;
 
 	$effect(() => {
-		loadGsap().then(({ gsap, ScrollTrigger }) => {
-			_ScrollTrigger = ScrollTrigger;
-
-			const lenis = getLenisInstance();
-			if (lenis) lenis.on('scroll', ScrollTrigger.update);
-
+		if (prefersReducedMotion()) return;
+		loadGsap().then(({ gsap }) => {
 			st = gsap.fromTo(
 				'.about-wide-img',
 				{ yPercent: -12 },
@@ -31,8 +25,6 @@
 	});
 
 	onDestroy(() => {
-		const lenis = getLenisInstance();
-		if (lenis && _ScrollTrigger) lenis.off('scroll', _ScrollTrigger.update);
 		st?.kill();
 	});
 </script>

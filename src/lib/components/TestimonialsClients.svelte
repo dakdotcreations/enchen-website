@@ -6,7 +6,7 @@
 
 <section class="test-clients-section">
 	<div class="s-label centered">Our Clients</div>
-	<h2 class="s-title" style="text-align:center;">Trusted by Leading<br><span class="h-blue">Organisations</span></h2>
+	<h2 class="s-title" style="text-align:center;">Trusted by Leading<br><span class="h-accent">Organisations</span></h2>
 	<div class="clients-four-grid">
 		{#each clients as c}
 			<div class="cl-item"><img src={c.src} alt={c.alt} /></div>

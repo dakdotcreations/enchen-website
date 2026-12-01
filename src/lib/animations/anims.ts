@@ -1,6 +1,7 @@
-import { loadGsap } from '$lib/utils/useGsap';
+import { loadGsap, prefersReducedMotion } from '$lib/utils/useGsap';
 
 export async function observeText(start: string = 'top 80%', end: string = 'top 20%', scrub: boolean = true) {
+    if (prefersReducedMotion()) return;
     const { gsap, SplitText } = await loadGsap();
     const split_types = document.querySelectorAll('.reveal-type') as NodeList
 
@@ -30,6 +31,7 @@ export async function slideIn(
     parent: HTMLElement,
     { top = 200, start = 'top 80%', end = 'top 20%', markers = false } = {}
 ) {
+    if (prefersReducedMotion()) return;
     const { gsap } = await loadGsap();
     const sliders = parent.querySelectorAll('.slide-in') as NodeListOf<HTMLElement>
 
@@ -51,6 +53,7 @@ export async function slideIn(
 }
 
 export async function fadeIn() {
+    if (prefersReducedMotion()) return;
     const { gsap } = await loadGsap();
     const faders = document.querySelectorAll('.fade-in') as NodeListOf<HTMLElement>
 

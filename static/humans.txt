@@ -1,0 +1,17 @@
+/* TEAM */
+Design & development: DakDot Creations
+Site: https://dakdot.com
+Location: Kampala, Uganda
+
+/* CLIENT */
+Enchen Creative Hub
+Site: https://www.enchencreative.com
+Contact: info@enchencreative.com
+Location: Nakasero, Kampala, Uganda
+
+/* SITE */
+Last update: 2026/12/01
+Language: English
+Standards: HTML5, CSS3, TypeScript
+Components: SvelteKit, Svelte, GSAP, Lenis
+Fonts: DM Sans, Jost

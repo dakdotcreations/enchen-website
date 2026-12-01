@@ -8,9 +8,6 @@
 	
 </script>
 
-<svelte:head>
-	<title>Portfolio, Enchen Creative Hub</title>
-</svelte:head>
 
 
 <PortfolioGrid items={projects} />

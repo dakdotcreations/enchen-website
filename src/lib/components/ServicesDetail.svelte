@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { loadGsap } from '$lib/utils/useGsap';
-	import { getLenisInstance } from '$lib/lenis';
 
 	const services = [
 		{
@@ -40,7 +39,7 @@
 		},
 		{
 			num: '03',
-			name: '3D Visualization and Rendering',
+			name: '3D Visualisation and Rendering',
 			tag: 'Visualisation · Motion · Experience',
 			image: '/images/home/service-3d.webp',
 			descs: [
@@ -97,7 +96,6 @@
 	let triggers: any[] = [];
 	let currentIndex = 0;
 	let _gsap: any = null;
-	let _ScrollTrigger: any = null;
 
 	function transitionTo(next: number) {
 		if (!_gsap || next === currentIndex) return;
@@ -119,10 +117,7 @@
 	$effect(() => {
 		loadGsap().then(({ gsap, ScrollTrigger }) => {
 			_gsap = gsap;
-			_ScrollTrigger = ScrollTrigger;
 
-			const lenis = getLenisInstance();
-			if (lenis) lenis.on('scroll', ScrollTrigger.update);
 
 			gsap.set(imageSlides[0], { opacity: 1, scale: 1 });
 			gsap.set(imageSlides.slice(1), { opacity: 0, scale: 0.97 });
@@ -163,8 +158,6 @@
 	});
 
 	onDestroy(() => {
-		const lenis = getLenisInstance();
-		if (lenis && _ScrollTrigger) lenis.off('scroll', _ScrollTrigger.update);
 		triggers.forEach((t) => t?.kill());
 		triggers = [];
 	});

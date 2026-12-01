@@ -3,6 +3,11 @@ import { onMount, onDestroy } from "svelte";
 
 let gsapPromise: Promise<any> | null = null;
 
+/** Scroll-driven effects (reveals, parallax, text splits) are skipped when this is true. */
+export function prefersReducedMotion(): boolean {
+    return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export async function loadGsap() {
     if (!gsapPromise) {
         gsapPromise = (async () => {

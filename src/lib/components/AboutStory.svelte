@@ -2,19 +2,11 @@
 	import { Lightbulb, Leaf, Crosshair, HandHeart } from '@lucide/svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { loadGsap } from '$lib/utils/useGsap';
-	import { getLenisInstance } from '$lib/lenis';
 
 	let mm: any;
-	let lenisCleanup: (() => void) | null = null;
 
 	onMount(async () => {
 		const { gsap, ScrollTrigger } = await loadGsap();
-
-		const lenis = getLenisInstance();
-		if (lenis) {
-			lenis.on('scroll', ScrollTrigger.update);
-			lenisCleanup = () => lenis.off('scroll', ScrollTrigger.update);
-		}
 
 		mm = gsap.matchMedia();
 		mm.add('(min-width: 1025px)', () => {
@@ -30,7 +22,6 @@
 	});
 
 	onDestroy(() => {
-		lenisCleanup?.();
 		mm?.revert();
 	});
 </script>
@@ -48,7 +39,7 @@
 		<div class="about-content">
             <div class="about-text">
                 <h2 class="s-title">
-                    Designing Spaces<br />That <span class="h-blue">Endure</span>
+                    Designing Spaces<br />That <span class="h-accent">Endure</span>
                 </h2>
                 <div class="about-body">
                     <p>

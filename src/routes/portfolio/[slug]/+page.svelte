@@ -16,9 +16,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{data.project.title}, Enchen Creative Hub</title>
-</svelte:head>
 
 <!-- Hero -->
 <section class="proj-hero">

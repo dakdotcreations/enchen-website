@@ -1,6 +1,6 @@
 <div class="team-section">
 	<div class="s-label">The Team</div>
-	<h2 class="s-title">The People Behind<br><span class="h-blue">Every Project</span></h2>
+	<h2 class="s-title">The People Behind<br><span class="h-accent">Every Project</span></h2>
 	<p class="s-body" style="margin-top:12px;">A small, focused team of dedicated professionals, each one chosen for their craft, their commitment, and their passion for excellence.</p>
 	<div class="team-grid">
 		<div class="team-card">

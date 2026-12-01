@@ -10,66 +10,32 @@
 					src="/images/white-nav-logo.svg"
 					class="foot-logo-img"
 					alt="Enchen Creative Hub" />
-				<!-- <span class="foot-logo-text">ENCHEN<span>.</span></span> -->
 			</a>
-			<div class="foot-tag">Precision Design. Commercial Excellence.</div>
-			<!-- <div class="foot-social">
-				<a
-					class="soc-link"
-					href="https://www.instagram.com"
-					target="_blank"
-					rel="noopener noreferrer"
-					title="Instagram">IG</a>
-				<a
-					class="soc-link"
-					href="https://ug.linkedin.com/in/enchen-creative-hub-b7032739a"
-					target="_blank"
-					rel="noopener noreferrer"
-					title="LinkedIn">LI</a>
-				<a
-					class="soc-link"
-					href="https://www.facebook.com"
-					target="_blank"
-					rel="noopener noreferrer"
-					title="Facebook">FB</a>
-				<a
-					class="soc-link"
-					href="https://www.houzz.com"
-					target="_blank"
-					rel="noopener noreferrer"
-					title="Houzz">HZ</a>
-			</div> -->
+			<div class="foot-tag">Turnkey architectural &amp; interior design.<br />Nakasero, Kampala, Uganda.</div>
 		</div>
 		<div class="foot-services">
-			<div class="foot-col-title">Services</div>
+			<h2 class="foot-col-title">Services</h2>
 			<ul class="foot-links">
 				<li><a href="/services/#svc-01">Office Design and Branding</a></li>
 				<li><a href="/services/#svc-02">Project Management</a></li>
-				<li><a href="/services/#svc-03">3D Visualization</a></li>
+				<li><a href="/services/#svc-03">3D Visualisation</a></li>
 				<li><a href="/services/#svc-04">Commercial Spaces</a></li>
 			</ul>
 		</div>
 		<div class="foot-company">
-			<div class="foot-col-title">Company</div>
+			<h2 class="foot-col-title">Company</h2>
 			<ul class="foot-links">
 				<li><a href="/about">About Us</a></li>
 				<li><a href="/portfolio">Portfolio</a></li>
-				<li><a href="/">Homepage</a></li>
+				<li><a href="/testimonials">Testimonials</a></li>
 				<li><a href="/contact">Get in touch</a></li>
 			</ul>
 		</div>
 	</div>
 	<div class="foot-bottom">
 		<div class="foot-copy">
-            <div>
-                &copy; 2026 <span class="accent">Enchen Creative Hub</span>. All rights reserved.
-            </div>
+			&copy; {new Date().getFullYear()} <span class="accent">Enchen Creative Hub</span>. All rights reserved.
 		</div>
-		<div class="foot-location">
-            <div>
-                Powered by <a class="accent" href="https://dakdot.com" target="_blank" rel="noopener noreferrer">DakDot Creations</a>
-            </div>
-        </div>
 	</div>
 </footer>
 
@@ -109,16 +75,18 @@
 		display: block;
 	}
 	.foot-tag {
-		font-size: var(--text-sm);
-		color: var(--white-20);
-		text-transform: uppercase;
+		font-size: var(--text-md);
+		line-height: 1.7;
+		color: var(--white-60);
 		margin-bottom: var(--space-7);
 	}
 
 	.foot-col-title {
-		font-size: var(--text-sm);
+		font-size: var(--text-base);
+		font-weight: 500;
+		letter-spacing: var(--tracking-wide);
 		text-transform: uppercase;
-		color: var(--white-20);
+		color: var(--white-60);
 		margin-bottom: var(--space-5);
 	}
 	.foot-links {
@@ -129,36 +97,29 @@
 		gap: var(--space-3);
 	}
 	.foot-links a {
-		font-size: var(--text-base);
-		color: var(--white-40);
-		text-decoration: none;
-		transition: all 0.3s;
-
-        &::before {
-            content: "> ";
-        }
+		font-size: var(--text-md);
+		color: var(--white-80);
+		text-decoration: underline;
+		text-decoration-color: transparent;
+		text-underline-offset: 4px;
+		transition: color 0.2s, text-decoration-color 0.2s;
 
         &:hover {
-            color: var(--white-80);
-            text-decoration: wavy underline var(--accent);
+            color: var(--white);
+            text-decoration-color: var(--accent);
         }
 	}
 	.foot-bottom {
 		display: flex;
 		align-items: center;
-		justify-content: space-around;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: var(--space-3) var(--space-8);
 		padding-top: var(--space-9);
 		border-top: 1px solid var(--white-20);
 	}
 	.foot-copy {
-		font-size: var(--text-sm);
-		color: var(--white-20);
-	}
-	.foot-location {
-		display: none;
-		align-items: center;
-		gap: var(--space-2);
-		font-size: var(--text-sm);
-		color: var(--white-20);
+		font-size: var(--text-base);
+		color: var(--white-60);
 	}
 </style>

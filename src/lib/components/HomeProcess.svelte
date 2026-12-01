@@ -1,38 +1,8 @@
 <script lang="ts">
 	import { slideIn } from "$lib/animations/anims";
+	import { PROCESS_STEPS } from "$lib/process";
 
-	const steps = [
-		{
-			num: '01',
-			title: 'Discovery Phase',
-			desc: "Define the client's budget and project scope, including site assessment."
-		},
-		{
-			num: '02',
-			title: 'Concept Development',
-			desc: 'Create mood boards and concept designs to establish the overall look, feel, and direction of the space.'
-		},
-		{
-			num: '03',
-			title: 'Design Development',
-			desc: 'Produce detailed 3D renderings, architectural drawings, and Bills of Quantities (BOQs) for project execution.'
-		},
-		{
-			num: '04',
-			title: 'Procurement',
-			desc: 'Source and procure all required furniture, materials, and finishes in line with the approved design.'
-		},
-		{
-			num: '05',
-			title: 'Execution & Supervision',
-			desc: 'Manage and supervise on-site works to ensure construction aligns with approved drawings and 3D visualizations.'
-		},
-		{
-			num: '06',
-			title: 'Installation & Handover',
-			desc: 'Install furniture and décor, address any final defects, and formally hand over the completed project.'
-		}
-	];
+	const steps = PROCESS_STEPS;
 
 	let stepsContainer: HTMLDivElement;
 

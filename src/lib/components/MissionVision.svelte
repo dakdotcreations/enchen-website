@@ -3,7 +3,7 @@
 </script>
 
 <section>
-	<h2 class="s-title light">Our <span class="h-blue">Direction</span></h2>
+	<h2 class="s-title light">Our <span class="h-accent">Direction</span></h2>
 	<div class="mv-grid">
 		<div class="mv-card">
             <div class="mv-icon">

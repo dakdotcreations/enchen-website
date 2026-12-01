@@ -1,66 +1,51 @@
 <script lang="ts">
-	import { Lightbulb, Leaf, Crosshair, HandHeart } from '@lucide/svelte';
-	import { onDestroy } from 'svelte';
-	import { loadGsap } from '$lib/utils/useGsap';
-	import { getLenisInstance } from '$lib/lenis';
+	import { ArrowRight } from '@lucide/svelte';
 	import { slideIn } from '$lib/animations/anims';
+	import { PROCESS_STEPS } from '$lib/process';
 
-	let valuesGrid: HTMLElement;
-	let _ScrollTrigger: any = null;
+	let intro: HTMLElement;
+	let stepList: HTMLElement;
 
 	$effect(() => {
-		loadGsap().then(({ gsap, ScrollTrigger }) => {
-			_ScrollTrigger = ScrollTrigger;
-
-			const lenis = getLenisInstance();
-			if (lenis) lenis.on('scroll', ScrollTrigger.update);
-
-			slideIn(valuesGrid);
-		});
-	});
-
-	onDestroy(() => {
-		const lenis = getLenisInstance();
-		if (lenis && _ScrollTrigger) lenis.off('scroll', _ScrollTrigger.update);
+		slideIn(intro, { top: 60 });
+		slideIn(stepList, { top: 60, start: 'top 85%', end: 'top 35%' });
 	});
 </script>
 
-<section id="about">
+<section id="about" aria-labelledby="about-title">
 	<div class="s-label">About Enchen</div>
 	<div class="about-grid">
-		<div bind:this={valuesGrid}>
-			<h2 class="s-title">
-				Bold <span class="h-blue">Ideas</span><br />Bold Creations
+		<div class="about-intro" bind:this={intro}>
+			<h2 class="s-title" id="about-title">
+				One team, <span class="h-accent">from brief to handover</span>
 			</h2>
 			<p class="s-body slide-in">
-				Enchen Creative Hub is a turnkey architectural interior design company that transforms work spaces and commercial spaces into high-impact environments. From concept to completion, we deliver bold, purposeful design that elevates brands and shapes how people experience space.
+				Enchen Creative Hub is a turnkey architectural and interior design company. We turn
+				workplaces and commercial spaces into high-impact environments that carry your brand,
+				from concept to completion.
 			</p>
-			<p class="s-body slide-in" style="margin-top:18px;">
-				We envision to set the global standard for turnkey interior design, creating spaces that elevate brands, inspire people, and stand the test of time.
+			<p class="s-body slide-in">
+				Instead of managing a designer, a quantity surveyor and contractors separately, you deal
+				with one accountable firm. The team that designs your space also prices it, procures it,
+				supervises the works and hands it over.
 			</p>
+			<a href="/about#process" class="about-link slide-in">
+				<span>How we work</span>
+				<ArrowRight size={16} />
+			</a>
 		</div>
-		<div class="about-values">
-			<div class="v-card">
-				<div class="v-icon"><HandHeart size={16} /></div>
-				<div class="v-name">Client First</div>
-				<div class="v-desc">We listen first, design second because your vision is the only brief that matters.</div>
-			</div>
-			<div class="v-card">
-				<div class="v-icon"><Leaf size={16} /></div>
-				<div class="v-name">Sustainability</div>
-				<div class="v-desc">Designing with conscience, spaces that are as responsible as they are beautiful.</div>
-			</div>
-			<div class="v-card">
-				<div class="v-icon"><Crosshair size={16} /></div>
-				<div class="v-name">Precision</div>
-				<div class="v-desc">Every detail considered. Every decision intentional. Nothing left to chance.</div>
-			</div>
-			<div class="v-card">
-				<div class="v-icon"><Lightbulb size={16} /></div>
-				<div class="v-name">Innovation</div>
-				<div class="v-desc">Pushing boundaries of form, function, and possibility, one brief at a time.</div>
-			</div>
-		</div>
+
+		<ol class="steps" bind:this={stepList} aria-label="Our six-phase process">
+			{#each PROCESS_STEPS as step (step.num)}
+				<li class="step slide-in">
+					<span class="step-num">{step.num}</span>
+					<div>
+						<h3 class="step-title">{step.short}</h3>
+						<p class="step-desc">{step.desc}</p>
+					</div>
+				</li>
+			{/each}
+		</ol>
 	</div>
 </section>
 
@@ -68,72 +53,105 @@
 	#about {
 		background: var(--off-white);
 		padding: var(--space-30) var(--padding-global);
-
-		.about-grid {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-			gap: var(--space-22);
-			align-items: center;
-			margin-top: var(--space-20);
-		}
-
-		.about-values {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-			gap: 1px;
-			background: var(--border);
-			margin-top: var(--space-11);
-
-			.v-card {
-				background: var(--off-white);
-				padding: var(--space-6) var(--space-5);
-				transition: background 0.3s;
-
-				&:hover {
-					background: var(--white);
-				}
-
-				.v-icon {
-					width: var(--space-8);
-					height: var(--space-8);
-					margin-bottom: var(--space-3);
-					display: flex;
-					align-items: center;
-					justify-content: center;
-					font-size: var(--text-md);
-					border: 1px solid var(--border);
-					background: var(--white);
-                    border-radius: var(--space-8);
-				}
-
-				.v-name {
-					font-size: var(--text-sm);
-					text-transform: uppercase;
-					color: var(--text);
-					margin-bottom: var(--space-2);
-					font-weight: 500;
-				}
-
-				.v-desc {
-					font-size: var(--text-md);
-					line-height: 1.7;
-					color: var(--black-60);
-				}
-			}
-		}
-
-		@media (max-width: 1024px) {
-			.about-grid {
-				grid-template-columns: 1fr;
-				gap: var(--space-11);
-			}
-		}
-
-		/* @media (max-width: 640px) {
-			.about-values {
-				grid-template-columns: 1fr;
-			}
-		} */
 	}
 
+	.about-grid {
+		display: grid;
+		grid-template-columns: 1fr 1.1fr;
+		gap: var(--space-22);
+		align-items: start;
+		margin-top: var(--space-6);
+	}
+
+	.about-intro {
+		position: sticky;
+		top: var(--space-28);
+
+		.s-body {
+			position: relative;
+			max-width: 34rem;
+		}
+		.s-body + .s-body {
+			margin-top: var(--space-5);
+		}
+	}
+
+	.about-link {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		margin-top: var(--space-8);
+		font-size: var(--text-md);
+		font-weight: 500;
+		color: var(--text);
+		text-decoration: underline;
+		text-decoration-color: var(--accent);
+		text-underline-offset: 6px;
+
+		:global(svg) {
+			transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+		}
+		&:hover {
+			color: var(--accent);
+		}
+		&:hover :global(svg) {
+			transform: translateX(4px);
+		}
+	}
+
+	.steps {
+		list-style: none;
+		border-top: 1px solid var(--border);
+	}
+	.step {
+		position: relative;
+		display: grid;
+		grid-template-columns: var(--space-12) 1fr;
+		gap: var(--space-4);
+		padding: var(--space-6) 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.step-num {
+		font-family: var(--font-heading);
+		font-size: var(--text-md);
+		font-weight: 700;
+		color: var(--accent);
+		padding-top: 0.2em;
+		font-variant-numeric: tabular-nums;
+	}
+	.step-title {
+		font-family: var(--font-heading);
+		font-size: var(--text-xl);
+		font-weight: 700;
+		letter-spacing: var(--tracking-snug);
+		line-height: 1.25;
+		color: var(--text);
+		margin-bottom: var(--space-2);
+	}
+	.step-desc {
+		font-size: var(--text-md);
+		line-height: 1.7;
+		color: var(--text-mid);
+		max-width: 40rem;
+	}
+
+	@media (max-width: 1024px) {
+		.about-grid {
+			grid-template-columns: 1fr;
+			gap: var(--space-12);
+		}
+		.about-intro {
+			position: static;
+		}
+	}
+	@media (max-width: 640px) {
+		#about {
+			padding: var(--space-20) var(--padding-global);
+		}
+		.step {
+			grid-template-columns: var(--space-8) 1fr;
+			gap: var(--space-3);
+		}
+	}
 </style>

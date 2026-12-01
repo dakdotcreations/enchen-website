@@ -1,13 +1,16 @@
 <script lang="ts">
 	import FaqList from "$lib/components/FaqList.svelte"
+	import { PROJECT_TYPES, STUDIO_ADDRESS, STUDIO_EMAIL, STUDIO_PHONE, STUDIO_PHONE_HREF } from "$lib/contact"
 
-	let submitLabel = $state("Send Enquiry")
 	let submitError = $state("")
 	let isSubmitting = $state(false)
+	let sentTo = $state("")
+	let statusEl: HTMLElement | undefined = $state()
 
 	let firstName = $state("")
 	let lastName = $state("")
 	let email = $state("")
+	let organisation = $state("")
 	let phone = $state("")
 	let projectType = $state("")
 	let budget = $state("")
@@ -19,27 +22,25 @@
 		if (isSubmitting) return
 
 		isSubmitting = true
-		submitLabel = "Sending…"
 		submitError = ""
 
 		try {
 			const res = await fetch("/api/contact", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ firstName, lastName, email, phone, projectType, budget, startDate, message, source: "contact-page" }),
+				body: JSON.stringify({ firstName, lastName, email, organisation, phone, projectType, budget, startDate, message, source: "contact-page" }),
 			})
 
 			if (!res.ok) {
-				const data = await res.json()
+				const data = await res.json().catch(() => ({}))
 				submitError = data.error ?? "Something went wrong. Please try again."
-				submitLabel = "Send Enquiry"
 			} else {
-				submitLabel = "✓ Enquiry Sent"
-				setTimeout(() => { submitLabel = "Send Enquiry" }, 3500)
+				sentTo = email
+				firstName = lastName = email = organisation = phone = projectType = budget = startDate = message = ""
+				queueMicrotask(() => statusEl?.focus())
 			}
 		} catch {
-			submitError = "Network error. Please check your connection and try again."
-			submitLabel = "Send Enquiry"
+			submitError = "Network error. Check your connection and try again; nothing was sent."
 		} finally {
 			isSubmitting = false
 		}
@@ -69,27 +70,27 @@
 		<div class="cip-title">We Would Love to Hear From You</div>
 		<p class="cip-body">
 			Whether you have a fully formed brief or just an idea, we are happy to talk. Reach us by
-			phone, email, or fill in the form we respond to every enquiry personally.
+			phone, email, or the form; we respond to every enquiry personally.
 		</p>
 		<div class="cip-details">
 			<div class="cip-item">
 				<div>
 					<div class="cip-key">Address</div>
-					<div class="cip-val">Nakasero, Uganda</div>
+					<div class="cip-val">{STUDIO_ADDRESS}</div>
 				</div>
 			</div>
 			<div class="cip-item">
 				<div>
 					<div class="cip-key">Email</div>
 					<div class="cip-val">
-						<a href="mailto:info@enchencreativehub.com">info@enchencreativehub.com</a>
+						<a href="mailto:{STUDIO_EMAIL}">{STUDIO_EMAIL}</a>
 					</div>
 				</div>
 			</div>
 			<div class="cip-item">
 				<div>
 					<div class="cip-key">Phone</div>
-					<div class="cip-val"><a href="tel:+256752606904">+256 752 606 904</a></div>
+					<div class="cip-val"><a href={STUDIO_PHONE_HREF}>{STUDIO_PHONE}</a></div>
 				</div>
 			</div>
 			<div class="cip-item">
@@ -101,32 +102,6 @@
 				</div>
 			</div>
 		</div>
-		<!-- <div class="cip-social">
-			<a
-				href="https://www.instagram.com"
-				class="cip-soc-link"
-				title="Instagram"
-				target="_blank"
-				rel="noopener noreferrer">IG</a>
-			<a
-				href="https://www.linkedin.com"
-				class="cip-soc-link"
-				title="LinkedIn"
-				target="_blank"
-				rel="noopener noreferrer">LI</a>
-			<a
-				href="https://www.facebook.com"
-				class="cip-soc-link"
-				title="Facebook"
-				target="_blank"
-				rel="noopener noreferrer">FB</a>
-			<a
-				href="https://www.houzz.com"
-				class="cip-soc-link"
-				title="Houzz"
-				target="_blank"
-				rel="noopener noreferrer">HZ</a>
-		</div> -->
 	</div>
 
 	<!-- Form Panel -->
@@ -137,6 +112,16 @@
 			We will review your enquiry and respond with a tailored proposal and consultation
 			invitation within one business day.
 		</p>
+		{#if sentTo}
+			<div class="form-sent" role="status" tabindex="-1" bind:this={statusEl}>
+				<div class="cfp-title">Thank you, your enquiry is with us.</div>
+				<p class="cfp-sub">
+					A member of the Enchen team will reply to <strong>{sentTo}</strong> within one business day.
+					If it’s urgent, call us on <a href={STUDIO_PHONE_HREF}>{STUDIO_PHONE}</a>.
+				</p>
+				<button type="button" class="form-sent-again" onclick={() => (sentTo = "")}>Send another enquiry</button>
+			</div>
+		{:else}
 		<form id="contactForm" onsubmit={handleSubmit}>
 			<div class="form-row">
 				<div class="form-group">
@@ -177,18 +162,25 @@
 						bind:value={phone} />
 				</div>
 			</div>
-			<div class="form-group">
-				<label class="form-label" for="c-project">Project Type *</label>
-				<select id="c-project" class="form-input form-select" bind:value={projectType} required>
-					<option value="" disabled selected>Select a project type</option>
-					<option>Corporate &amp; Office Design</option>
-					<option>Residential Design</option>
-					<option>Commercial Spaces</option>
-					<option>3D Visualisation &amp; Rendering</option>
-					<option>Project Management</option>
-					<option>Renovation &amp; Fit-Out</option>
-					<option>Not sure, I'd like to discuss</option>
-				</select>
+			<div class="form-row">
+				<div class="form-group">
+					<label class="form-label" for="c-org">Organisation</label><input
+						id="c-org"
+						type="text"
+						class="form-input"
+						autocomplete="organization"
+						placeholder="Company, bank, agency…"
+						bind:value={organisation} />
+				</div>
+				<div class="form-group">
+					<label class="form-label" for="c-project">Project Type *</label>
+					<select id="c-project" class="form-input form-select" bind:value={projectType} required>
+						<option value="" disabled>Select a project type</option>
+						{#each PROJECT_TYPES as type (type)}
+							<option>{type}</option>
+						{/each}
+					</select>
+				</div>
 			</div>
 			<div class="form-row">
 				<div class="form-group">
@@ -224,30 +216,21 @@
 					required></textarea>
 			</div>
 			{#if submitError}
-				<p class="form-error">{submitError}</p>
+				<p class="form-error" role="alert">{submitError}</p>
 			{/if}
-			<button type="submit" class="btn primary btn-full" disabled={isSubmitting}>{submitLabel}</button>
+			<button type="submit" class="btn primary btn-full" disabled={isSubmitting} aria-busy={isSubmitting}>
+				{isSubmitting ? "Sending…" : "Send Enquiry"}
+			</button>
 		</form>
+		{/if}
 	</div>
 </div>
-
-<!-- Map Placeholder -->
-<!-- <div class="contact-map">
-	<div class="map-placeholder">
-		<div class="map-ph-inner">
-			<div class="map-ph-mark">◎</div>
-			<div class="map-ph-label">Enchen Creative Hub</div>
-			<div class="map-ph-sub">Ntinda Shopping Centre, Kampala, Uganda</div>
-			<a href="https://maps.google.com/?q=Ntinda+Shopping+Centre+Kampala+Uganda" target="_blank" rel="noopener noreferrer" class="map-ph-link">Open in Maps</a>
-		</div>
-	</div>
-</div> -->
 
 <!-- FAQ -->
 <div class="contact-faq-section">
 	<div class="s-label centered">Before You Reach Out</div>
 	<h2 class="s-title" style="text-align:center;">
-		Quick <span class="h-blue">Answers</span>
+		Quick <span class="h-accent">Answers</span>
 	</h2>
 	<div class="contact-faq-inner">
 		<FaqList items={faqs} />
@@ -372,9 +355,8 @@
 		border: 1px solid var(--border);
 		background: var(--off-white);
 		padding: 0 16px;
-		font-size: 14px;
+		font-size: var(--text-body);
 		color: var(--black);
-		outline: none;
 		transition: border-color 0.2s;
 		font-family: inherit;
 		appearance: none;
@@ -382,8 +364,10 @@
 
         border-radius: var(--space-2);
 	}
-	.form-input:focus {
+	.form-input:focus-visible {
 		border-color: var(--accent);
+		outline: 2px solid var(--accent-20);
+		outline-offset: 0;
 	}
 	.form-textarea {
 		height: auto;
@@ -403,62 +387,29 @@
 		cursor: not-allowed;
 	}
 	.form-error {
-		font-size: 13px;
-		color: #c0392b;
-		margin-bottom: 12px;
+		font-size: var(--text-md);
+		color: var(--error);
+		margin-bottom: var(--space-3);
 	}
-	.contact-map {
-		height: 360px;
-		background: var(--dark-mid);
-		position: relative;
-		overflow: hidden;
+	.form-sent:focus {
+		outline: none;
 	}
-	.map-placeholder {
-		position: absolute;
-		inset: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		background: radial-gradient(circle at 50% 50%, #2c2729 0%, #1a1618 100%);
-	}
-	.map-ph-inner {
-		text-align: center;
-	}
-	.map-ph-mark {
-		font-size: 40px;
+	.form-sent a {
 		color: var(--accent);
-		margin-bottom: 12px;
-		opacity: 0.6;
 	}
-	.map-ph-label {
-		font-family: var(--font-heading);
-		font-size: 18px;
-		font-weight: 700;
-		color: white;
-		letter-spacing: -0.02em;
+	.form-sent-again {
+		background: none;
+		border: none;
+		padding: 0;
+		font: inherit;
+		font-size: var(--text-md);
+		color: var(--text-mid);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		cursor: pointer;
 	}
-	.map-ph-sub {
-		font-size: 12px;
-		color: rgba(255, 255, 255, 0.3);
-		margin-top: 6px;
-	}
-	.map-ph-link {
-		display: inline-block;
-		margin-top: 20px;
-		font-size: 10px;
-		letter-spacing: 2px;
-		text-transform: uppercase;
+	.form-sent-again:hover {
 		color: var(--accent);
-		border: 1px solid var(--accent);
-		padding: 8px 20px;
-		text-decoration: none;
-		transition:
-			background 0.3s,
-			color 0.3s;
-	}
-	.map-ph-link:hover {
-		background: var(--accent);
-		color: white;
 	}
 	.contact-faq-section {
 		background: var(--off-white);

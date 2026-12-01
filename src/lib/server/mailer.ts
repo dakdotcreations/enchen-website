@@ -5,6 +5,7 @@ export interface ContactFormData {
 	firstName: string;
 	lastName: string;
 	email: string;
+	organisation?: string;
 	phone?: string;
 	projectType?: string;
 	budget?: string;
@@ -13,9 +14,17 @@ export interface ContactFormData {
 	source: 'contact-page' | 'homepage';
 }
 
-function buildEmailHtml(data: ContactFormData): string {
+const escapeHtml = (s: string) =>
+	s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+function buildEmailHtml(raw: ContactFormData): string {
+	// Every visitor-supplied value is escaped before it touches the template.
+	const data = Object.fromEntries(
+		Object.entries(raw).map(([k, v]) => [k, typeof v === 'string' ? escapeHtml(v) : v])
+	) as ContactFormData;
 	const rows = [
 		['Name', `${data.firstName} ${data.lastName}`],
+		data.organisation ? ['Organisation', data.organisation] : null,
 		['Email', `<a href="mailto:${data.email}" style="color:#C42280;">${data.email}</a>`],
 		data.phone ? ['Phone', data.phone] : null,
 		data.projectType ? ['Project Type', data.projectType] : null,
@@ -79,7 +88,7 @@ function buildEmailHtml(data: ContactFormData): string {
             <td style="padding:32px 48px 0;">
               <p style="margin:0 0 12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#888888;font-family:'DM Sans',Arial,sans-serif;">Message</p>
               <div style="background:#F6F3EE;border:1px solid #EDEAE3;border-radius:4px;padding:20px 24px;">
-                <p style="margin:0;font-size:14px;line-height:1.8;color:#161616;font-family:'DM Sans',Arial,sans-serif;white-space:pre-wrap;">${data.message.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+                <p style="margin:0;font-size:14px;line-height:1.8;color:#161616;font-family:'DM Sans',Arial,sans-serif;white-space:pre-wrap;">${data.message}</p>
               </div>
             </td>
           </tr>
@@ -127,7 +136,7 @@ export async function sendContactEmail(data: ContactFormData): Promise<void> {
 		from: `"Enchen Creative Hub Website" <${CONTACT_EMAIL_FROM}>`,
 		to: CONTACT_EMAIL_TO,
 		replyTo: data.email,
-		subject: `New Enquiry from ${data.firstName} ${data.lastName} – ${data.projectType ?? 'General'}`,
+		subject: `New Enquiry from ${data.firstName} ${data.lastName}${data.organisation ? ` (${data.organisation})` : ''} – ${data.projectType ?? 'General'}`,
 		html: buildEmailHtml(data),
 	});
 }
